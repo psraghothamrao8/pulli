@@ -1,0 +1,19 @@
+Run the plan-lens skill. I am the learner; I already decided everything, so here are my answers to the interview. Use them as my answers, do not ask further questions, write devpost/design-brief.md from the template, and since I approve it, set status: approved.
+
+Lens name: Pulli.
+
+1 Idea: a kolam practice lens. Kolam is the South Indian threshold drawing made each morning with rice flour: a grid of dots (pulli) with lines looping around them.
+
+2 Spatial moment: morning, I stand at my doorstep looking down; a 5x5 grid of soft glowing dots lies on the floor about 1.2 m ahead; I pinch two neighbouring dots and a chalk-white curved line loops between them, and the Lens mirrors every stroke four ways around the centre, so a symmetric kolam blooms on my real floor while my hands stay free; on a phone I would have to hold the phone instead of drawing and look down at a screen, not my floor.
+
+3 Product: the virtual drawing is the product; nothing real needs recognising; in the preview the floor is the virtual floor.
+
+4 Placement: grid flat on the floor, 1.2 m ahead, 1 m x 1 m, dots 5 cm; a small palette panel at waist height 0.5 m to my right with Rice white, Turmeric, Kumkum red, Undo and Bloom; a short hint card just above the grid, a little below eye level, saying Pinch two dots.
+
+5 Hands: standard pinch only. Pinch a dot to select it (it brightens), pinch a neighbouring dot to draw the curved line; pinch a palette button. No custom gestures, no voice.
+
+6 Timing: grid fades in with a soft bell at start; hint card fades after the first stroke; palette stays but dims until hovered; Bloom plays a temple-bell chime, animates the strokes glowing, fills the enclosed cells with petal colour and fades the dots so only the kolam remains; a Clear button resets.
+
+7 Done: (1) at start a 5x5 dot grid lies flat on the floor about 1.2 m ahead; (2) pinching two neighbouring dots draws a curved line between them and three mirrored copies appear; (3) Undo removes the last stroke and its mirrors; (4) choosing Turmeric makes the next stroke yellow; (5) pressing Bloom plays a sound, makes the strokes glow and hides the dots.
+
+No people, no recording.
