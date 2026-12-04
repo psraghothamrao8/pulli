@@ -1,17 +1,17 @@
 # Pulli
 
-[![Pulli: draw a kolam on your own floor. Watch the demo on YouTube](media/pulli_keyart.png)](https://youtu.be/7Wiw8PcKzLY)
+[![Pulli: draw a kolam on your own floor. Watch the demo on YouTube](media/pulli_keyart.png)](https://youtu.be/hRHTV4-SCkk)
 
 **Draw a kolam on your own floor.** A SPECS Lens made for *Learn AR with SPECS* on Devpost.
 
-**[Watch the 2-minute demo](https://youtu.be/7Wiw8PcKzLY)** · [Devpost entry](https://devpost.com/software/pulli) · [Design brief](devpost/design-brief.md) · [LEAF tests: 5/5 pass](#how-it-was-built)
+**[Watch the 2-minute demo](https://youtu.be/hRHTV4-SCkk)** · [Devpost entry](https://devpost.com/software/pulli) · [Design brief](devpost/design-brief.md) · [LEAF tests: 5/5 pass](#how-it-was-built)
 
 Every morning across South India, a kolam is drawn at the doorstep: a grid of dots (*pulli*) and lines that loop around them. Pulli puts a glowing 5x5 dot grid flat on the floor in front of you. Pinch two neighbouring dots and a chalk-white curve loops between them. Each stroke is mirrored four ways around the centre, so a symmetric kolam builds up on the floor while your hands stay free.
 
 <p align="center"><img src="media/pulli_draw_bloom.gif" width="360" alt="Pinch two dots, the loop mirrors four ways, pick turmeric and kumkum, then Bloom"></p>
 <p align="center"><sub>Recorded in the Lens Studio preview (SPECS, Sunlit Room). Pinch, mirror, colour, Bloom.</sub></p>
 
-The full demo is on [YouTube](https://youtu.be/7Wiw8PcKzLY) and in the [v1.0 release](https://github.com/psraghothamrao8/pulli/releases/tag/v1.0).
+The full demo is on [YouTube](https://youtu.be/hRHTV4-SCkk) and in the [v1.0 release](https://github.com/psraghothamrao8/pulli/releases/tag/v1.0).
 
 ## Controls
 
