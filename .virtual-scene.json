@@ -4373,6 +4373,48 @@
           }
         }
       ]
+    },
+    {
+      "id": "6530fe00-7d67-4458-a6ce-3aeb96e67721",
+      "name": "LEAF Plugin Bridge",
+      "enabled": true,
+      "parentId": null,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "layers": 1,
+      "components": [
+        {
+          "id": "0b90b954-8027-4d73-8ceb-d442646af7ba",
+          "type": "ScriptComponent",
+          "name": "MessagingBridge",
+          "enabled": true,
+          "properties": {
+            "scriptAsset": "@asset:Packages/Leaf.lspkg/Scenarios/scenario/MessagingBridge.ts",
+            "name": "MessagingBridge",
+            "enabled": true,
+            "sceneObject": "@sceneObject:LEAF Plugin Bridge",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "0b90b954-8027-4d73-8ceb-d442646af7ba",
+            "type": "ScriptComponent"
+          }
+        }
+      ]
     }
   ],
   "assets": [

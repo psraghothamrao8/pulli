@@ -18,11 +18,15 @@ const SND_BLOOM = requireAsset("../Audio/TempleBell.wav") as AudioTrackAsset
 const SND_TAP = requireAsset("../Audio/Tap.wav") as AudioTrackAsset
 
 // ─── Layout (cm) ────────────────────────────────────────────────────────────
-const EYE_HEIGHT = 160                 // default: a standing adult's eye height
+// Measured in the Interactive preview room: the floor is 180 cm below the camera (tracking
+// origin). The sofa's front edge is about 105 cm ahead, so open floor is only ~85 cm deep:
+// the grid is nudged nearer (centre 62 cm ahead, far row at the sofa's base) instead of the
+// 120 cm the brief started from. On real glasses this is one constant to restore.
+const EYE_HEIGHT = 180
 const FLOOR_Y = -EYE_HEIGHT            // the virtual floor, relative to the tracking origin
 const GRID_N = 5
 const SPACING = 25                     // 5 x 5 dots -> 1 m x 1 m overall
-const GRID_CENTER = new vec3(0, FLOOR_Y, -120)   // 1.2 m ahead of the start position
+const GRID_CENTER = new vec3(0, FLOOR_Y, -62)
 const DOT_RADIUS = 2.5                 // 5 cm across
 const DOT_HIT_RADIUS = 9               // big targets: the collider is much larger than the dot
 const Y_DOT = 0.4                      // lifts above the floor so nothing flickers
@@ -30,7 +34,7 @@ const Y_STROKE = 0.9
 const Y_PETAL = 0.2
 const STROKE_HALF_W = 0.75             // 1.5 cm wide
 const STROKE_BULGE = 14                // control-point offset; the curve peaks at half of it
-const PALETTE_POS = new vec3(52, FLOOR_Y + 100, -62)   // waist height, 0.5 m to the right
+const PALETTE_POS = new vec3(50, FLOOR_Y + 100, -40)   // waist height (1 m above the floor), 0.5 m to the right
 const BTN_W = 20
 const BTN_H = 6                        // 6 cm tall
 const BTN_GAP = 1.5
@@ -45,7 +49,8 @@ const SWATCHES: Swatch[] = [
 ]
 const DOT_COLOR = new vec3(1.0, 0.95, 0.82)
 const PETAL_COLOR = new vec3(1.0, 0.52, 0.68)   // soft rose-pink (default)
-const TEXT_LIGHT = new vec4(1, 1, 1, 1)
+const TEXT_DARK = new vec4(0, 0, 0, 1)   // palette labels: dark on the light button plates
+const SWATCH_RING = new vec4(0.06, 0.06, 0.09, 1)
 
 const FADE_SPEED = 1.6      // alpha per second
 const BLOOM_SECONDS = 2.6
@@ -115,11 +120,12 @@ export class Pulli extends BaseScriptComponent {
   private bloomClock = 0
   private bloomed = false
 
-  private panelAlpha = 0.8
-  private panelTarget = 0.8
+  private panelAlpha = 0.95
+  private panelTarget = 0.95
   private panelHovers = 0
   private panelTexts: Text[] = []
   private swatchDiscs: {so: SceneObject; rmv: RenderMeshVisual; index: number}[] = []
+  private swatchRings: {so: SceneObject; index: number}[] = []
 
   private audioDot!: AudioComponent
   private audioBloom!: AudioComponent
@@ -276,7 +282,7 @@ export class Pulli extends BaseScriptComponent {
     this.hintText = so.createComponent("Component.Text") as Text
     this.hintText.text = "Pinch two dots"
     this.hintText.size = 80
-    this.hintText.weight = 700
+    this.hintText.weight = 900
     this.hintText.depthTest = false
     this.hintText.horizontalAlignment = HorizontalAlignment.Center
     this.hintText.verticalAlignment = VerticalAlignment.Center
@@ -308,19 +314,26 @@ export class Pulli extends BaseScriptComponent {
       const label = obj(host, "Label", new vec3(s.swatch !== undefined ? 1.5 : 0, 0, 0.5))
       const t = label.createComponent("Component.Text") as Text
       t.text = s.label
-      t.size = 46
-      t.weight = 700
+      t.size = 58
+      t.weight = 900
       t.depthTest = true
       t.horizontalAlignment = HorizontalAlignment.Center
       t.verticalAlignment = VerticalAlignment.Center
       t.horizontalOverflow = HorizontalOverflow.Overflow
       t.layoutRect = Rect.create(-BTN_W / 2 + 2, BTN_W / 2 - 2, -2, 2)
       t.textFill.mode = TextFillMode.Solid
-      t.textFill.color = s.swatch !== undefined ? SWATCHES[s.swatch].color : TEXT_LIGHT
+      t.textFill.color = TEXT_DARK
       this.panelTexts.push(t)
 
       if (s.swatch !== undefined) {
-        // A coloured disc beside the label; the chosen one is larger.
+        // A coloured disc beside the label; the chosen one is larger. A dark ring behind it keeps
+        // Rice white visible on the light plate.
+        const ring = obj(host, "SwatchRing", new vec3(-BTN_W / 2 + 2.6, 0, 0.45))
+        ring.getTransform().setLocalRotation(quat.angleAxis(-Math.PI / 2, vec3.right()))
+        const ringRmv = ring.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+        ringRmv.mesh = this.discMesh
+        ringRmv.mainMaterial = this.mat(SWATCH_RING)
+        this.swatchRings.push({so: ring, index: s.swatch})
         const d = obj(host, "Swatch", new vec3(-BTN_W / 2 + 2.6, 0, 0.5))
         d.getTransform().setLocalRotation(quat.angleAxis(-Math.PI / 2, vec3.right()))
         const rmv = d.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
@@ -335,7 +348,7 @@ export class Pulli extends BaseScriptComponent {
         it.onHoverEnter.add(() => {this.panelHovers++; this.panelTarget = 1})
         it.onHoverExit.add(() => {
           this.panelHovers = Math.max(0, this.panelHovers - 1)
-          if (this.panelHovers === 0) this.panelTarget = 0.8
+          if (this.panelHovers === 0) this.panelTarget = 0.95
         })
       }
     }
@@ -375,6 +388,10 @@ export class Pulli extends BaseScriptComponent {
     for (const s of this.swatchDiscs) {
       const k = s.index === this.colorIndex ? 1.4 : 0.9
       s.so.getTransform().setLocalScale(new vec3(k, k, k))
+    }
+    for (const r of this.swatchRings) {
+      const k = (r.index === this.colorIndex ? 1.4 : 0.9) * 1.3
+      r.so.getTransform().setLocalScale(new vec3(k, k, k))
     }
   }
 

@@ -29,7 +29,7 @@ export class Crit1StartGridLeafScenario extends Scenario {
     expect(y < -100).toBe(true)
     // 1.2 m ahead of the start position (camera at origin looking down -Z), centred.
     expect(pos[2][2].x).toBeCloseTo(0, 1)
-    expect(-pos[2][2].z).toBeCloseTo(120, 0)
+    expect(-pos[2][2].z).toBeCloseTo(62, 0)   // nudged from 1.2 m to open floor in the preview room
     // 25 cm spacing -> 1 m x 1 m overall.
     expect(pos[0][1].x - pos[0][0].x).toBeCloseTo(25, 1)
     expect(pos[1][0].z - pos[0][0].z).toBeCloseTo(25, 1)

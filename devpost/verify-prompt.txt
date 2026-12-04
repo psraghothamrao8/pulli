@@ -1,0 +1,7 @@
+Design notes after looking at the build, then verify:
+
+1. In the preview the dot grid appears over the sofa instead of on the floor. Make the grid lie on the preview room's visible floor: match the floor height to the preview's floor, and if furniture sits 1.2 m ahead of the start position, nudge the grid (with the palette and hint card) to open floor while keeping it ahead of the user and in view. Keep everything else in the brief.
+2. Make the palette labels easier to read: darker, higher-contrast text on the light button plates.
+3. Re-run all five LEAF scenarios in the preview and report pass or fail for each done criterion.
+4. Capture four preview screenshots with CaptureRuntimeViewTool from the user's standing viewpoint and save them as PNG files in devpost/screens/: 01-start-grid.png (grid and hint at start), 02-mirrored-strokes.png (a few strokes with their mirrors), 03-turmeric.png (a turmeric stroke beside white ones), 04-bloom.png (after Bloom). Check that each file exists and is not empty.
+5. Save the project. Do not commit.
