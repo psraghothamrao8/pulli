@@ -1,0 +1,14 @@
+﻿All 7 LEAF scenarios pass in preview and both screenshots are saved. I didn't change any files.
+
+- **Compile:** TypeScript recompiled with no errors.
+- **New scenarios:** crit6 and crit7 compiled, and the preview log showed all 7 registering. The LEAF plugin kept listing only crit1–crit5 (and rejected crit6) until I ran crit1 once; after that run all 7 appeared.
+- **Tests:** crit1-start-grid, crit2-mirror-stroke, crit3-undo, crit4-turmeric, crit5-bloom, crit6-guided-kolam and crit7-affordances all passed on the first run. No fix rounds were needed.
+- **Screenshots:**
+  - `devpost/screens/06-guided-lotus.png`: after tapping Lotus and drawing the first 3 strokes. The hint reads "Trace the Lotus 10/20" and the rest of the path shows as dotted guide lines.
+  - `devpost/screens/07-lotus-complete.png`: after the last 3 strokes and a 3 s wait. The hint reads "Lotus complete!", the mirrored kolam is drawn and the four centre petals show.
+- **Palette bottom row:** Lotus and Star are both inside the start view. Two visual issues:
+  - The Star button (bottom right) sits just above the top-right dots of the grid and partly covers them in the 06 shot.
+  - The right column of buttons nearly touches the right edge of the view.
+
+  Moving the palette up or left a few cm would clear both.
+- **Git:** your CLAUDE.md asks for a `git pull` of `contest-autopilot` at the start of each session. I skipped it because you said not to touch git.

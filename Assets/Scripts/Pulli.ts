@@ -1,7 +1,13 @@
-// Pulli: a kolam practice Lens for Specs.
+﻿// Pulli: a kolam practice Lens for Specs.
 // A 5x5 grid of glowing dots lies on the floor. Pinch a dot, then a neighbouring dot:
 // a chalk-white curved line loops between them and is mirrored four ways around the
 // grid centre. A small palette (UIKit buttons) picks colour, Undo, Bloom and Clear.
+// Guided mode: "Lotus" and "Star" lay a faint dotted path of a traditional kolam on the
+// grid. Each segment lights up as you trace it (mirroring means you only trace one
+// quarter); when every segment is lit the kolam completes and blooms by itself.
+// Affordances: a ring in the chosen colour marks the dot you are pointing at, and once a
+// dot is picked a faint preview of the curve (all four mirrored copies) shows before the
+// second pinch.
 //
 // Everything is built from code in onAwake so the scene needs one object and no
 // @input wiring. Units are centimetres; +Y is up, the camera starts at the origin
@@ -17,7 +23,7 @@ const SND_DOT = requireAsset("../Audio/DotBell.wav") as AudioTrackAsset
 const SND_BLOOM = requireAsset("../Audio/TempleBell.wav") as AudioTrackAsset
 const SND_TAP = requireAsset("../Audio/Tap.wav") as AudioTrackAsset
 
-// ─── Layout (cm) ────────────────────────────────────────────────────────────
+// â”€â”€â”€ Layout (cm) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Measured in the Interactive preview room: the floor is 180 cm below the camera (tracking
 // origin). The sofa's front edge is about 105 cm ahead, so open floor is only ~85 cm deep:
 // the grid is nudged nearer (centre 72 cm ahead) and its dot spacing shrunk from 25 to 15 cm
@@ -37,13 +43,13 @@ const Y_STROKE = 0.9
 const Y_PETAL = 0.2
 const STROKE_HALF_W = 0.75             // 1.5 cm wide
 const STROKE_BULGE = 8.5                // control-point offset; the curve peaks at half of it
-const PALETTE_POS = new vec3(21, FLOOR_Y + 80, -76)    // waist height, to the right, beside the grid and in the start view
+const PALETTE_POS = new vec3(17, FLOOR_Y + 88, -76)    // waist height (raised 8 cm for the guide row), to the right, beside the grid and in the start view
 const BTN_W = 16
 const BTN_H = 6                        // 6 cm tall
 const BTN_GAP = 1.5
 const HINT_POS = new vec3(-10, FLOOR_Y + 55, GRID_CENTER.z - 36)   // just above the grid's far edge
 
-// ─── Colours ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Colours â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 type Swatch = {name: string; color: vec4}
 const SWATCHES: Swatch[] = [
   {name: "Rice white", color: new vec4(0.98, 0.96, 0.9, 1)},
@@ -59,6 +65,22 @@ const FADE_SPEED = 1.6      // alpha per second
 const BLOOM_SECONDS = 2.6
 
 type Cell = {r: number; c: number}
+
+// â”€â”€â”€ Guided kolams â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Each pattern lists the edges of its top-left quarter as [r1, c1, r2, c2]; the full
+// pattern is that quarter mirrored four ways, exactly as the strokes are mirrored.
+type Pattern = {name: string; quarter: number[][]}
+const PATTERNS: Pattern[] = [
+  // Lotus: centre square split by a cross, with petal tips at the four inner corners.
+  {name: "Lotus", quarter: [[1, 1, 1, 2], [1, 1, 2, 1], [1, 2, 2, 2], [2, 1, 2, 2], [0, 1, 1, 1], [1, 0, 1, 1]]},
+  // Star: four closed corner squares joined by a cross through the centre.
+  {name: "Star", quarter: [[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1], [0, 2, 1, 2], [1, 2, 2, 2], [2, 0, 2, 1], [2, 1, 2, 2]]},
+]
+const GUIDE_DOT_R = 0.8
+const GUIDE_FAINT = new vec4(1, 1, 1, 0.3)
+const GUIDE_LIT = new vec4(1.0, 0.82, 0.2, 0.95)
+const RING_INNER = 3.6
+const RING_OUTER = 4.6
 
 type Stroke = {
   a: Cell
@@ -130,13 +152,26 @@ export class Pulli extends BaseScriptComponent {
   private swatchDiscs: {so: SceneObject; rmv: RenderMeshVisual; index: number}[] = []
   private swatchRings: {so: SceneObject; index: number}[] = []
 
+  private guideIndex = -1
+  private guideRoot!: SceneObject
+  private guideMarks: {key: string; rmvs: RenderMeshVisual[]; lit: boolean}[] = []
+  private guideDone = false
+  private guideLabels: {text: Text; index: number}[] = []
+
+  private hoverCell: Cell | null = null
+  private ringObj!: SceneObject
+  private ringRmv!: RenderMeshVisual
+  private previewRoot!: SceneObject
+  private previewLines: RenderMeshVisual[] = []
+  private previewKey = ""
+
   private audioDot!: AudioComponent
   private audioBloom!: AudioComponent
   private audioTap!: AudioComponent
   private startClock = 0
   private startBellPlayed = false
 
-  // ─── lifecycle ────────────────────────────────────────────────────────────
+  // â”€â”€â”€ lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   onAwake(): void {
     Pulli.instance = this
     ThemeService.getInstance().setTheme(System3)
@@ -150,6 +185,8 @@ export class Pulli extends BaseScriptComponent {
     this.dotsRoot = obj(this.root, "DotGrid", GRID_CENTER)
     this.strokesRoot = obj(this.root, "Strokes")
     this.petalsRoot = obj(this.root, "Petals")
+    this.guideRoot = obj(this.root, "Guide")
+    this.buildAffordances()
     this.buildDots()
     this.buildHint()
     this.buildPalette()
@@ -157,7 +194,7 @@ export class Pulli extends BaseScriptComponent {
     this.createEvent("UpdateEvent").bind(() => this.update(getDeltaTime()))
   }
 
-  // ─── builders ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€ builders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   private makeAudio(name: string, track: AudioTrackAsset, volume: number): AudioComponent {
     const a = obj(this.root, name).createComponent("Component.AudioComponent") as AudioComponent
     a.audioTrack = track
@@ -190,6 +227,35 @@ export class Pulli extends BaseScriptComponent {
     b.appendVerticesInterleaved(data)
     const idx: number[] = []
     for (let i = 1; i <= segs; i++) idx.push(0, i + 1, i)
+    b.appendIndices(idx)
+    const rmesh = b.getMesh()
+    b.updateMesh()
+    return rmesh
+  }
+
+  /** A flat ring (annulus) in the XZ plane. */
+  private buildRingMesh(inner: number, outer: number, segs: number): RenderMesh {
+    const b = new MeshBuilder([
+      {name: "position", components: 3},
+      {name: "normal", components: 3, normalized: true},
+      {name: "texture0", components: 2},
+    ])
+    b.topology = MeshTopology.Triangles
+    b.indexType = MeshIndexType.UInt16
+    const data: number[] = []
+    const idx: number[] = []
+    for (let i = 0; i <= segs; i++) {
+      const t = (i / segs) * Math.PI * 2
+      const cs = Math.cos(t)
+      const sn = Math.sin(t)
+      data.push(cs * outer, 0, sn * outer, 0, 1, 0, i / segs, 0)
+      data.push(cs * inner, 0, sn * inner, 0, 1, 0, i / segs, 1)
+    }
+    b.appendVerticesInterleaved(data)
+    for (let i = 0; i < segs; i++) {
+      const v = i * 2
+      idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3)
+    }
     b.appendIndices(idx)
     const rmesh = b.getMesh()
     b.updateMesh()
@@ -240,6 +306,43 @@ export class Pulli extends BaseScriptComponent {
     )
   }
 
+  /** The hover ring and the four preview-curve lines (hidden until needed). */
+  private buildAffordances(): void {
+    this.ringObj = obj(this.root, "HoverRing")
+    this.ringRmv = this.ringObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    this.ringRmv.mesh = this.buildRingMesh(RING_INNER, RING_OUTER, 40)
+    this.ringRmv.mainMaterial = this.mat(new vec4(1, 1, 1, 0.9))
+    this.ringObj.enabled = false
+
+    this.previewRoot = obj(this.root, "PreviewCurve")
+    for (let k = 0; k < 4; k++) {
+      const line = obj(this.previewRoot, `Preview_${k}`, new vec3(0, FLOOR_Y + Y_STROKE - 0.2, 0))
+      const rmv = line.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      rmv.mainMaterial = this.mat(new vec4(1, 1, 1, 0.4))
+      this.previewLines.push(rmv)
+    }
+    this.previewRoot.enabled = false
+  }
+
+  /** The four mirrored [start, control, end] curves for a stroke from a to b. */
+  private strokeCurves(a: Cell, b: Cell): vec3[][] {
+    const pa = this.cellPos(a)
+    const pb = this.cellPos(b)
+    const mid = pa.add(pb).uniformScale(0.5)
+    const dir = pb.sub(pa)
+    const perp = new vec3(-dir.z, 0, dir.x).normalize()   // the curve bulges to one side
+    const ctrl = mid.add(perp.uniformScale(STROKE_BULGE))
+    const cx = GRID_CENTER.x
+    const cz = GRID_CENTER.z
+    const xf: ((p: vec3) => vec3)[] = [
+      (p) => p,
+      (p) => new vec3(2 * cx - p.x, p.y, p.z),
+      (p) => new vec3(p.x, p.y, 2 * cz - p.z),
+      (p) => new vec3(2 * cx - p.x, p.y, 2 * cz - p.z),
+    ]
+    return xf.map((f) => [f(pa), f(ctrl), f(pb)])
+  }
+
   private buildDots(): void {
     for (let r = 0; r < GRID_N; r++) {
       for (let c = 0; c < GRID_N; c++) {
@@ -273,8 +376,11 @@ export class Pulli extends BaseScriptComponent {
         // onTriggerStart (not onTriggerEnd): a far-field pointer drifting off the collider
         // would otherwise miss the press.
         it.onTriggerStart.add(() => this.onDotPinched(cell))
-        it.onHoverEnter.add(() => {entry.hover = true})
-        it.onHoverExit.add(() => {entry.hover = false})
+        it.onHoverEnter.add(() => {entry.hover = true; this.hoverCell = cell})
+        it.onHoverExit.add(() => {
+          entry.hover = false
+          if (this.hoverCell && this.hoverCell.r === cell.r && this.hoverCell.c === cell.c) this.hoverCell = null
+        })
       }
     }
   }
@@ -309,6 +415,8 @@ export class Pulli extends BaseScriptComponent {
       {name: "Btn_Undo", label: "Undo", x: colX, y: rowY, onTap: () => this.undo()},
       {name: "Btn_Bloom", label: "Bloom", x: colX, y: 0, onTap: () => this.bloom()},
       {name: "Btn_Clear", label: "Clear", x: colX, y: -rowY, onTap: () => this.clear()},
+      {name: "Btn_Lotus", label: "Lotus", x: -colX, y: -2 * rowY, onTap: () => this.setGuide(0)},
+      {name: "Btn_Star", label: "Star", x: colX, y: -2 * rowY, onTap: () => this.setGuide(1)},
     ]
     for (const s of specs) {
       const host = obj(pal, s.name, new vec3(s.x, s.y, 0))
@@ -327,6 +435,8 @@ export class Pulli extends BaseScriptComponent {
       t.textFill.mode = TextFillMode.Solid
       t.textFill.color = TEXT_DARK
       this.panelTexts.push(t)
+      if (s.name === "Btn_Lotus") this.guideLabels.push({text: t, index: 0})
+      if (s.name === "Btn_Star") this.guideLabels.push({text: t, index: 1})
 
       if (s.swatch !== undefined) {
         // A coloured disc beside the label; the chosen one is larger. A dark ring behind it keeps
@@ -358,7 +468,7 @@ export class Pulli extends BaseScriptComponent {
     this.refreshSwatches()
   }
 
-  // ─── interaction logic ────────────────────────────────────────────────────
+  // â”€â”€â”€ interaction logic â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   private onDotPinched(cell: Cell): void {
     if (this.dotsAlpha < 0.5 || this.blooming || this.bloomed) return
     if (this.selected === null) {
@@ -387,6 +497,77 @@ export class Pulli extends BaseScriptComponent {
     this.audioTap.play(1)
   }
 
+  /** Pick a guided kolam (tap the active one again to go back to free drawing). */
+  private setGuide(i: number): void {
+    const next = this.guideIndex === i ? -1 : i
+    this.guideIndex = -1
+    this.clear()
+    for (const m of this.guideMarks) for (const r of m.rmvs) r.getSceneObject().destroy()
+    this.guideMarks = []
+    this.guideIndex = next
+    this.audioTap.play(1)
+    for (const g of this.guideLabels) {
+      g.text.text = g.index === next ? `[ ${PATTERNS[g.index].name} ]` : PATTERNS[g.index].name
+    }
+    if (next < 0) {
+      this.hintText.text = "Pinch two dots"
+      return
+    }
+    const cellXf: ((q: Cell) => Cell)[] = [
+      (q) => q,
+      (q) => ({r: q.r, c: GRID_N - 1 - q.c}),
+      (q) => ({r: GRID_N - 1 - q.r, c: q.c}),
+      (q) => ({r: GRID_N - 1 - q.r, c: GRID_N - 1 - q.c}),
+    ]
+    const seen = new Set<string>()
+    for (const e of PATTERNS[next].quarter) {
+      for (const f of cellXf) {
+        const a = f({r: e[0], c: e[1]})
+        const b = f({r: e[2], c: e[3]})
+        const key = edgeKey(a, b)
+        if (seen.has(key)) continue
+        seen.add(key)
+        const pa = this.cellPos(a)
+        const pb = this.cellPos(b)
+        const rmvs: RenderMeshVisual[] = []
+        for (const t of [0.25, 0.5, 0.75]) {
+          const p = pa.add(pb.sub(pa).uniformScale(t))
+          const so = obj(this.guideRoot, `Guide_${key}_${t}`)
+          so.getTransform().setWorldPosition(new vec3(p.x, FLOOR_Y + Y_DOT, p.z))
+          so.getTransform().setLocalScale(new vec3(GUIDE_DOT_R, 1, GUIDE_DOT_R))
+          const rmv = so.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+          rmv.mesh = this.discMesh
+          rmv.mainMaterial = this.mat(GUIDE_FAINT)
+          rmvs.push(rmv)
+        }
+        this.guideMarks.push({key, rmvs, lit: false})
+      }
+    }
+    this.refreshGuide()
+  }
+
+  /** Light the traced segments, update the hint, and complete the kolam when all are lit. */
+  private refreshGuide(): void {
+    if (this.guideIndex < 0) return
+    let lit = 0
+    for (const m of this.guideMarks) {
+      m.lit = this.edgeCounts.has(m.key)
+      if (m.lit) lit++
+    }
+    const name = PATTERNS[this.guideIndex].name
+    const total = this.guideMarks.length
+    const done = total > 0 && lit === total
+    if (done && !this.guideDone) {
+      this.guideDone = true
+      this.hintText.text = `${name} complete!`
+      this.bloom()
+    } else if (!done) {
+      this.guideDone = false
+      this.hintText.text = `Trace the ${name}  ${lit}/${total}`
+    }
+    this.hintTarget = 1
+  }
+
   private refreshSwatches(): void {
     for (const s of this.swatchDiscs) {
       const k = s.index === this.colorIndex ? 1.4 : 0.9
@@ -402,22 +583,8 @@ export class Pulli extends BaseScriptComponent {
     const key = edgeKey(a, b)
     if (this.edgeCounts.has(key) && this.strokes.some((s) => edgeKey(s.a, s.b) === key)) return   // already drawn
 
-    const pa = this.cellPos(a)
-    const pb = this.cellPos(b)
-    const mid = pa.add(pb).uniformScale(0.5)
-    const dir = pb.sub(pa)
-    const perp = new vec3(-dir.z, 0, dir.x).normalize()   // the curve bulges to one side
-    const ctrl = mid.add(perp.uniformScale(STROKE_BULGE))
-
     // Four copies: as drawn, mirrored left-right, up-down, and 180 degrees around the centre.
-    const cx = GRID_CENTER.x
-    const cz = GRID_CENTER.z
-    const xf: ((p: vec3) => vec3)[] = [
-      (p) => p,
-      (p) => new vec3(2 * cx - p.x, p.y, p.z),
-      (p) => new vec3(p.x, p.y, 2 * cz - p.z),
-      (p) => new vec3(2 * cx - p.x, p.y, 2 * cz - p.z),
-    ]
+    const curves = this.strokeCurves(a, b)
     const cellXf: ((q: Cell) => Cell)[] = [
       (q) => q,
       (q) => ({r: q.r, c: GRID_N - 1 - q.c}),
@@ -431,9 +598,7 @@ export class Pulli extends BaseScriptComponent {
     const stroke: Stroke = {a, b, colorIndex: this.colorIndex, group, lines: [], cores: [], glows: [], edges: [], pts: []}
 
     for (let k = 0; k < 4; k++) {
-      const p0 = xf[k](pa)
-      const c = xf[k](ctrl)
-      const p1 = xf[k](pb)
+      const [p0, c, p1] = curves[k]
       const line = obj(group, `Line_${k}`)
       line.getTransform().setWorldPosition(new vec3(0, FLOOR_Y + Y_STROKE, 0))
 
@@ -458,7 +623,8 @@ export class Pulli extends BaseScriptComponent {
       this.edgeCounts.set(ek, (this.edgeCounts.get(ek) ?? 0) + 1)
     }
     this.strokes.push(stroke)
-    this.hintTarget = 0   // the hint fades after the first stroke
+    this.hintTarget = 0   // the hint fades after the first stroke (free draw)
+    this.refreshGuide()
   }
 
   private undo(): void {
@@ -472,6 +638,7 @@ export class Pulli extends BaseScriptComponent {
     }
     s.group.destroy()
     this.selected = null
+    this.refreshGuide()
   }
 
   private clear(): void {
@@ -482,6 +649,8 @@ export class Pulli extends BaseScriptComponent {
     this.unbloom()
     this.hintTarget = 1
     this.dotsTarget = 1
+    this.guideDone = false
+    this.refreshGuide()
   }
 
   private unbloom(): void {
@@ -538,7 +707,7 @@ export class Pulli extends BaseScriptComponent {
     }
   }
 
-  // ─── per-frame ────────────────────────────────────────────────────────────
+  // â”€â”€â”€ per-frame â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   private update(dt: number): void {
     this.startClock += dt
     if (!this.startBellPlayed && this.startClock > 0.3) {
@@ -568,6 +737,15 @@ export class Pulli extends BaseScriptComponent {
       d.glow.getSceneObject().getTransform().setLocalScale(new vec3(DOT_RADIUS * 2.4 * k, 1, DOT_RADIUS * 2.4 * k))
     }
 
+    this.updateAffordances(pulse)
+
+    // Guide path: faint dots pulse gently; traced segments glow turmeric.
+    for (const m of this.guideMarks) {
+      const base = m.lit ? GUIDE_LIT : GUIDE_FAINT
+      const a = m.lit ? base.w : base.w * (0.75 + 0.25 * pulse)
+      for (const r of m.rmvs) r.mainMaterial.mainPass.baseColor = new vec4(base.x, base.y, base.z, a * this.dotsAlpha)
+    }
+
     // Palette: dims until hovered.
     for (const t of this.panelTexts) {
       const c = t.textFill.color
@@ -595,12 +773,48 @@ export class Pulli extends BaseScriptComponent {
     }
   }
 
+  /** Hover ring on the targeted dot; preview of the curve once a dot is picked. */
+  private updateAffordances(pulse: number): void {
+    const live = this.dotsAlpha > 0.5 && !this.blooming && !this.bloomed
+    const h = live ? this.hoverCell : null
+    this.ringObj.enabled = h !== null
+    if (h) {
+      const p = this.cellPos(h)
+      this.ringObj.getTransform().setWorldPosition(new vec3(p.x, FLOOR_Y + Y_DOT + 0.3, p.z))
+      const k = 1 + 0.08 * pulse
+      this.ringObj.getTransform().setLocalScale(new vec3(k, 1, k))
+      const col = SWATCHES[this.colorIndex].color
+      this.ringRmv.mainMaterial.mainPass.baseColor = new vec4(col.x, col.y, col.z, 0.95)
+    }
+
+    const s = live ? this.selected : null
+    const show = s !== null && h !== null && Math.abs(s.r - h.r) + Math.abs(s.c - h.c) === 1
+    this.previewRoot.enabled = show
+    if (!show || s === null || h === null) {
+      this.previewKey = ""
+      return
+    }
+    const key = `${s.r},${s.c}>${h.r},${h.c}`
+    if (key !== this.previewKey) {
+      this.previewKey = key
+      const curves = this.strokeCurves(s, h)
+      for (let k = 0; k < 4; k++) {
+        const [p0, c, p1] = curves[k]
+        this.previewLines[k].mesh = this.buildRibbonMesh(p0, c, p1, STROKE_HALF_W * 0.8)
+      }
+    }
+    const col = SWATCHES[this.colorIndex].color
+    for (const l of this.previewLines) {
+      l.mainMaterial.mainPass.baseColor = new vec4(col.x, col.y, col.z, 0.3 + 0.2 * pulse)
+    }
+  }
+
   private approach(v: number, target: number, step: number): number {
     if (v < target) return Math.min(target, v + step)
     return Math.max(target, v - step)
   }
 
-  // ─── read-only state for tests and tooling ────────────────────────────────
+  // â”€â”€â”€ read-only state for tests and tooling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   /** Number of user strokes (each is drawn as four mirrored lines). */
   strokeCount(): number {return this.strokes.length}
   /** Total visible line meshes across all strokes. */
@@ -632,4 +846,11 @@ export class Pulli extends BaseScriptComponent {
   bloomSoundPlaying(): boolean {return this.audioBloom.isPlaying()}
   selectedCell(): Cell | null {return this.selected}
   gridCenter(): vec3 {return GRID_CENTER}
+  guideName(): string {return this.guideIndex < 0 ? "" : PATTERNS[this.guideIndex].name}
+  guideTotal(): number {return this.guideMarks.length}
+  guideLit(): number {return this.guideMarks.filter((m) => m.lit).length}
+  guideComplete(): boolean {return this.guideDone}
+  hintString(): string {return this.hintText.text}
+  ringVisible(): boolean {return this.ringObj.enabled}
+  previewVisible(): boolean {return this.previewRoot.enabled}
 }

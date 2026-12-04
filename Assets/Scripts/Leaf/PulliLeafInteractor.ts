@@ -32,6 +32,13 @@ export class PulliLeafInteractor extends DefaultLeafInteractor {
     await this.pinch(`Dot_${r}_${c}`)
   }
 
+  /** Point at a dot (no pinch) for ms; returns when the hover ends. */
+  async hoverDot(r: number, c: number, ms: number): Promise<void> {
+    const target = findInteractablesByName(`Dot_${r}_${c}`, undefined, true)[0]
+    if (!target) throw new Error(`"Dot_${r}_${c}" not found or not enabled`)
+    await this.hover(target, ms)
+  }
+
   /** Pinch one dot then a neighbouring dot: one stroke. */
   async drawStroke(r1: number, c1: number, r2: number, c2: number): Promise<void> {
     await this.pinchDot(r1, c1)

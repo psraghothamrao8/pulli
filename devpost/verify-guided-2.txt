@@ -1,0 +1,11 @@
+﻿1. **TypeScript:** The recompile succeeded with no errors.
+2. **LEAF:** All 7 scenarios were listed and all 7 passed in preview: crit1-start-grid, crit2-mirror-stroke, crit3-undo, crit4-turmeric, crit5-bloom, crit6-guided-kolam, crit7-affordances.
+3. **Screenshots:** I reset Preview 1 and saved all three at full panel size (1392×2241) in `devpost/screens/`:
+   - **06-guided-lotus.png:** the three guided strokes are drawn and the label reads "Trace the Lotus 10/20".
+   - **08-hover-preview.png:** Dot_2_1 shows its selection ring, and Dot_2_2 shows the hover ring and the faint preview curve. I had to start a timed hover and capture while it was still running, because a normal hover ended before the capture.
+   - **07-lotus-complete.png:** taken 3 s after the last stroke; the full lotus is drawn and the label reads "Lotus complete!".
+4. **Palette:** In 3D it doesn't touch the grid: it sits at y ≈ -85 to -104 cm and the dots are at y = -180. On screen, though, it isn't fully clear of the dots or the view:
+   - The Star button's bottom-left corner touches the outer halo of the top-right dot (Dot_0_4), but not the dot itself.
+   - The Undo button runs a little off the right edge of the view, and Bloom nearly touches it.
+
+I skipped the `git pull` that the folder's CLAUDE.md asks for, since you said not to touch git. I didn't edit any files.
