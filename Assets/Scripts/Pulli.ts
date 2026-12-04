@@ -1,4 +1,4 @@
-﻿// Pulli: a kolam practice Lens for Specs.
+// Pulli: a kolam practice Lens for Specs.
 // A 5x5 grid of glowing dots lies on the floor. Pinch a dot, then a neighbouring dot:
 // a chalk-white curved line loops between them and is mirrored four ways around the
 // grid centre. A small palette (UIKit buttons) picks colour, Undo, Bloom and Clear.
