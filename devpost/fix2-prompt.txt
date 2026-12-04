@@ -1,0 +1,7 @@
+One more design note, then verify:
+
+1. From the start view, all five rows of dots should be visible without tilting, and no dot should sit over the preview room's table or laptop. If the preview lets you set the starting camera pose, tilt the start view down a little; otherwise shift or slightly shrink the grid's distance so it stays on open floor and fully in view. Keep the palette and hint card next to the grid and in view.
+2. Re-run all five LEAF scenarios and report pass or fail for each. Update the criterion 1 test only if the grid distance changes.
+3. Replace devpost/screens/01-start-grid.png with a new head-view screenshot of the start view.
+4. Save the project. Do not commit.
+5. In your report also tell me: how the Preview panel is set (Interactive mode, device, start camera pose), and whether pinches driven through PreviewInteractTool or the specs-preview-interaction skill show a visible hand or cursor in the Preview panel, so I know how to screen-record a natural-looking demo.

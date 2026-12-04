@@ -66,7 +66,8 @@ Each one can be checked in Lens Studio's preview.
 ## Changes after the build
 Design notes given to CLAD after the first build, once the Lens was seen in Lens Studio's preview room:
 - Floor height: the preview room's floor is 180 cm below the user's eyes (not the assumed 160 cm), so the grid now sits on the visible floor.
-- Grid distance: a sofa stands about 1 m ahead in the preview room, leaving roughly 90 cm of open floor, so the grid moved from 1.2 m to about 62 cm ahead. The palette and hint card moved with it. Done criterion 1 is checked at this distance. On real floor with space ahead, 1.2 m is still the intended placement.
+- Grid size and distance: in the preview room a sofa stands about 105 cm ahead and a low table hides the floor nearer than about 36 cm, leaving roughly 70 cm of open floor. So for the preview the grid spacing went from 25 cm to 15 cm (60 cm across instead of 1 m), centred about 72 cm ahead, with the preview camera tilted down so all five rows show from the start view. Done criterion 1 is checked at this size and distance. On a real doorstep the intended layout is unchanged: 1 m grid, 1.2 m ahead (two constants in Pulli.ts, SPACING = 25 and the grid centre at -120).
+- Palette and hint card: the palette sits just right of the grid, about 80 cm above the floor, instead of 0.5 m to the right, because at 0.5 m it fell outside the preview's view once the grid moved closer. The hint card sits above the grid's far edge, shifted a little left so the palette doesn't cover it.
 - Palette labels: made black, larger and bolder, with a dark ring around each colour swatch, because the light UIKit button plates made the labels hard to read.
 
 ## Build notes for CLAD

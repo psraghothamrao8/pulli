@@ -29,12 +29,17 @@ export class Crit1StartGridLeafScenario extends Scenario {
     expect(y < -100).toBe(true)
     // 1.2 m ahead of the start position (camera at origin looking down -Z), centred.
     expect(pos[2][2].x).toBeCloseTo(0, 1)
-    expect(-pos[2][2].z).toBeCloseTo(62, 0)   // nudged from 1.2 m to open floor in the preview room
-    // 25 cm spacing -> 1 m x 1 m overall.
-    expect(pos[0][1].x - pos[0][0].x).toBeCloseTo(25, 1)
-    expect(pos[1][0].z - pos[0][0].z).toBeCloseTo(25, 1)
-    expect(pos[4][4].x - pos[0][0].x).toBeCloseTo(100, 1)
-    expect(pos[4][4].z - pos[0][0].z).toBeCloseTo(100, 1)
+    expect(-pos[2][2].z).toBeCloseTo(72, 0)   // nudged from 1.2 m to open floor in the preview room
+    // Spacing shrunk from 25 to 15 cm (60 cm overall) to fit the preview room's open floor.
+    expect(pos[0][1].x - pos[0][0].x).toBeCloseTo(15, 1)
+    expect(pos[1][0].z - pos[0][0].z).toBeCloseTo(15, 1)
+    expect(pos[4][4].x - pos[0][0].x).toBeCloseTo(60, 1)
+    expect(pos[4][4].z - pos[0][0].z).toBeCloseTo(60, 1)
+    // Every dot stays on the open floor between the sofa front (~105 cm ahead) and the low table (~25 cm; its top hides floor nearer than ~36 cm from head height).
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+      expect(-pos[r][c].z < 106).toBe(true)
+      expect(-pos[r][c].z > 36).toBe(true)
+    }
     // The hint card is up at the start.
     expect(p.hintVisible()).toBe(true)
   }

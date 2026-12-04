@@ -20,25 +20,28 @@ const SND_TAP = requireAsset("../Audio/Tap.wav") as AudioTrackAsset
 // ─── Layout (cm) ────────────────────────────────────────────────────────────
 // Measured in the Interactive preview room: the floor is 180 cm below the camera (tracking
 // origin). The sofa's front edge is about 105 cm ahead, so open floor is only ~85 cm deep:
-// the grid is nudged nearer (centre 62 cm ahead, far row at the sofa's base) instead of the
-// 120 cm the brief started from. On real glasses this is one constant to restore.
+// the grid is nudged nearer (centre 72 cm ahead) and its dot spacing shrunk from 25 to 15 cm
+// (60 cm overall) so all five rows sit on open floor between the sofa front and the low
+// table (seen from head height the table top also hides the floor behind it), instead of the
+// 25 cm / 1.2 m the brief started from. On real glasses restore
+// SPACING = 25 and GRID_CENTER z = -120: they are the only constants involved.
 const EYE_HEIGHT = 180
 const FLOOR_Y = -EYE_HEIGHT            // the virtual floor, relative to the tracking origin
 const GRID_N = 5
-const SPACING = 25                     // 5 x 5 dots -> 1 m x 1 m overall
-const GRID_CENTER = new vec3(0, FLOOR_Y, -62)
+const SPACING = 15                     // 5 x 5 dots -> 60 cm x 60 cm in the preview room (brief: 25 cm / 1 m)
+const GRID_CENTER = new vec3(0, FLOOR_Y, -72)
 const DOT_RADIUS = 2.5                 // 5 cm across
-const DOT_HIT_RADIUS = 9               // big targets: the collider is much larger than the dot
+const DOT_HIT_RADIUS = 6               // big targets: the collider is much larger than the dot
 const Y_DOT = 0.4                      // lifts above the floor so nothing flickers
 const Y_STROKE = 0.9
 const Y_PETAL = 0.2
 const STROKE_HALF_W = 0.75             // 1.5 cm wide
-const STROKE_BULGE = 14                // control-point offset; the curve peaks at half of it
-const PALETTE_POS = new vec3(50, FLOOR_Y + 100, -40)   // waist height (1 m above the floor), 0.5 m to the right
-const BTN_W = 20
+const STROKE_BULGE = 8.5                // control-point offset; the curve peaks at half of it
+const PALETTE_POS = new vec3(21, FLOOR_Y + 80, -76)    // waist height, to the right, beside the grid and in the start view
+const BTN_W = 16
 const BTN_H = 6                        // 6 cm tall
 const BTN_GAP = 1.5
-const HINT_POS = new vec3(0, FLOOR_Y + 48, GRID_CENTER.z - 52)   // just above the grid's far edge
+const HINT_POS = new vec3(-10, FLOOR_Y + 55, GRID_CENTER.z - 36)   // just above the grid's far edge
 
 // ─── Colours ────────────────────────────────────────────────────────────────
 type Swatch = {name: string; color: vec4}
@@ -314,7 +317,7 @@ export class Pulli extends BaseScriptComponent {
       const label = obj(host, "Label", new vec3(s.swatch !== undefined ? 1.5 : 0, 0, 0.5))
       const t = label.createComponent("Component.Text") as Text
       t.text = s.label
-      t.size = 58
+      t.size = 44
       t.weight = 900
       t.depthTest = true
       t.horizontalAlignment = HorizontalAlignment.Center
