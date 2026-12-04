@@ -63,6 +63,12 @@ Each one can be checked in Lens Studio's preview.
 - The hint card is described as "a little below eye level" yet "just above the grid" on the floor. The brief places it just above the grid's far edge, tilted toward the user; adjust after seeing it in the preview.
 - Which pairs count as "neighbouring" (sides only, or diagonals too) was not decided. Default: sides only, up/down/left/right.
 
+## Changes after the build
+Design notes given to CLAD after the first build, once the Lens was seen in Lens Studio's preview room:
+- Floor height: the preview room's floor is 180 cm below the user's eyes (not the assumed 160 cm), so the grid now sits on the visible floor.
+- Grid distance: a sofa stands about 1 m ahead in the preview room, leaving roughly 90 cm of open floor, so the grid moved from 1.2 m to about 62 cm ahead. The palette and hint card moved with it. Done criterion 1 is checked at this distance. On real floor with space ahead, 1.2 m is still the intended placement.
+- Palette labels: made black, larger and bolder, with a dark ring around each colour swatch, because the light UIKit button plates made the labels hard to read.
+
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.
 - Use Spectacles Interaction Kit (SIK) and UI Kit for all interactions, so they work with the mouse in Interactive Preview and with LEAF.
